@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_DTEL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD04V>
+    <ROLLNAME>ZRPD_RMNDR_DE_SUSER</ROLLNAME>
+    <DDLANGUAGE>T</DDLANGUAGE>
+    <HEADLEN>15</HEADLEN>
+    <SCRLEN1>10</SCRLEN1>
+    <SCRLEN2>15</SCRLEN2>
+    <SCRLEN3>24</SCRLEN3>
+    <DDTEXT>IT105 Kullanici Alt Tipi</DDTEXT>
+    <REPTEXT>Kullanici Tipi</REPTEXT>
+    <SCRTEXT_S>User Tipi</SCRTEXT_S>
+    <SCRTEXT_M>Kullan. Tipi</SCRTEXT_M>
+    <SCRTEXT_L>IT105 Kullanici Alt Tipi</SCRTEXT_L>
+    <DTELMASTER>T</DTELMASTER>
+    <DATATYPE>CHAR</DATATYPE>
+    <LENG>000004</LENG>
+    <OUTPUTLEN>000004</OUTPUTLEN>
+   </DD04V>
+  </asx:values>
+ </asx:abap>
+</abapGit>

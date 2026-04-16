@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<abapGit version="v1.0.0" serializer="LCL_OBJECT_DTEL" serializer_version="v1.0.0">
+ <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
+  <asx:values>
+   <DD04V>
+    <ROLLNAME>ZRPD_RMNDR_DE_GUNSY</ROLLNAME>
+    <DDLANGUAGE>T</DDLANGUAGE>
+    <HEADLEN>10</HEADLEN>
+    <SCRLEN1>10</SCRLEN1>
+    <SCRLEN2>10</SCRLEN2>
+    <SCRLEN3>10</SCRLEN3>
+    <DDTEXT>Gun Sayisi</DDTEXT>
+    <REPTEXT>Gun Sayisi</REPTEXT>
+    <SCRTEXT_S>Gun</SCRTEXT_S>
+    <SCRTEXT_M>Gun Sayisi</SCRTEXT_M>
+    <SCRTEXT_L>Gun Sayisi</SCRTEXT_L>
+    <DTELMASTER>T</DTELMASTER>
+    <DATATYPE>NUMC</DATATYPE>
+    <LENG>000003</LENG>
+    <OUTPUTLEN>000003</OUTPUTLEN>
+   </DD04V>
+  </asx:values>
+ </asx:abap>
+</abapGit>
