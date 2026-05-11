@@ -7,10 +7,17 @@
 *&---------------------------------------------------------------------*
 REPORT zrpd_rmndr_p_mail.
 
+TABLES pernr.
+
 *----------------------------------------------------------------------*
 * Selection Screen
 *----------------------------------------------------------------------*
-PARAMETERS: p_cfgid TYPE zrpd_rmndr_de_cfgid OBLIGATORY.
+PARAMETERS p_cfgid TYPE zrpd_rmndr_de_cfgid OBLIGATORY.
+
+SELECT-OPTIONS s_pernr FOR pernr-pernr.
+
+PARAMETERS: p_begda TYPE sy-datum,
+            p_endda TYPE sy-datum.
 
 *----------------------------------------------------------------------*
 * Constants
@@ -40,6 +47,13 @@ DATA: gs_config   TYPE zrpd_rmndr_t_cnf,
 *----------------------------------------------------------------------*
 START-OF-SELECTION.
 
+  IF p_begda IS INITIAL.
+    p_begda = sy-datum.
+  ENDIF.
+  IF p_endda IS INITIAL.
+    p_endda = sy-datum.
+  ENDIF.
+
   PERFORM read_config.
   PERFORM run_submit.
   PERFORM import_data.
@@ -68,7 +82,9 @@ ENDFORM.
 *& Form RUN_SUBMIT
 *&---------------------------------------------------------------------*
 FORM run_submit.
-  DATA lv_noalv TYPE char1 VALUE 'X'.
+  DATA: lv_noalv TYPE char1 VALUE 'X',
+        lt_rspar TYPE STANDARD TABLE OF rsparams WITH EMPTY KEY,
+        ls_rspar TYPE rsparams.
 
   FREE MEMORY ID gc_mem_receiver.
   FREE MEMORY ID gc_mem_variable.
@@ -80,12 +96,39 @@ FORM run_submit.
   " Submit programa ALV gosterme sinyali gonder
   EXPORT lv_noalv = lv_noalv TO MEMORY ID gc_mem_noalv.
 
+  " Sicil select-options (bos ise tum personel)
+  LOOP AT s_pernr.
+    CLEAR ls_rspar.
+    ls_rspar-selname = 'PNPPERNR'.
+    ls_rspar-kind    = 'S'.
+    ls_rspar-sign    = s_pernr-sign.
+    ls_rspar-option  = s_pernr-option.
+    ls_rspar-low     = s_pernr-low.
+    ls_rspar-high    = s_pernr-high.
+    APPEND ls_rspar TO lt_rspar.
+  ENDLOOP.
+
+  " Tarih alanlari (bos ise sy-datum START-OF-SELECTION'da atandi)
+  CLEAR ls_rspar.
+  ls_rspar-selname = 'PNPBEGDA'.
+  ls_rspar-kind    = 'P'.
+  ls_rspar-low     = p_begda.
+  APPEND ls_rspar TO lt_rspar.
+
+  CLEAR ls_rspar.
+  ls_rspar-selname = 'PNPENDDA'.
+  ls_rspar-kind    = 'P'.
+  ls_rspar-low     = p_endda.
+  APPEND ls_rspar TO lt_rspar.
+
   IF gs_config-variant IS NOT INITIAL.
     SUBMIT (gs_config-prog_name)
       USING SELECTION-SET gs_config-variant
+      WITH SELECTION-TABLE lt_rspar
       AND RETURN.
   ELSE.
     SUBMIT (gs_config-prog_name)
+      WITH SELECTION-TABLE lt_rspar
       AND RETURN.
   ENDIF.
 
