@@ -33,19 +33,24 @@ CONSTANTS: gc_mem_receiver TYPE char30 VALUE 'ZRPD_RMNDR_RECEIVER',
 *----------------------------------------------------------------------*
 * Data
 *----------------------------------------------------------------------*
-DATA: gs_config   TYPE zrpd_rmndr_t_cnf,
-      gt_receiver TYPE zrpd_tt_reciever,
-      gt_variable TYPE zrpd_tt_mail_variables,
-      gt_attach   TYPE zrpd_tt_mail_attachments,
-      gv_subject  TYPE so_obj_des,
-      gv_sender   TYPE ad_smtpadr,
-      gv_template TYPE w3objid,
-      gt_return   TYPE tab_bapiret1.
+DATA: gs_config       TYPE zrpd_rmndr_t_cnf,
+      gt_receiver     TYPE zrpd_tt_reciever,
+      gt_variable     TYPE zrpd_tt_mail_variables,
+      gt_attach       TYPE zrpd_tt_mail_attachments,
+      gv_subject      TYPE so_obj_des,
+      gv_sender       TYPE ad_smtpadr,
+      gv_template     TYPE w3objid,
+      gt_return       TYPE tab_bapiret1,
+      gv_dates_filled TYPE abap_bool.
 
 *----------------------------------------------------------------------*
 * START-OF-SELECTION
 *----------------------------------------------------------------------*
 START-OF-SELECTION.
+
+  IF p_begda IS NOT INITIAL OR p_endda IS NOT INITIAL.
+    gv_dates_filled = abap_true.
+  ENDIF.
 
   IF p_begda IS INITIAL.
     p_begda = sy-datum.
@@ -107,6 +112,17 @@ FORM run_submit.
     ls_rspar-high    = s_pernr-high.
     APPEND ls_rspar TO lt_rspar.
   ENDLOOP.
+
+  " Tarih radio butonlari: dolu ise PNPTIMR6 (diger donem), bos ise PNPTIMR1 (bugun)
+  CLEAR ls_rspar.
+  ls_rspar-kind = 'P'.
+  ls_rspar-low  = 'X'.
+  IF gv_dates_filled = abap_true.
+    ls_rspar-selname = 'PNPTIMR6'.
+  ELSE.
+    ls_rspar-selname = 'PNPTIMR1'.
+  ENDIF.
+  APPEND ls_rspar TO lt_rspar.
 
   " Tarih alanlari (bos ise sy-datum START-OF-SELECTION'da atandi)
   CLEAR ls_rspar.
