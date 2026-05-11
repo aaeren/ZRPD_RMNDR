@@ -1,88 +1,166 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="tr">
 <head>
-    <meta charset="U!TF-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <meta name="supported-color-schemes" content="light dark">
-    <title>SGK Rapor Bilgilendirme</title>
-    <style type="text/css">
-        :root { color-scheme: light dark; supported-color-schemes: light dark; }
-        
-        /* Outlook Reset */
-        table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; border-collapse: collapse !important; }
-        body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
-
-        /* DARK MODE STİLLERİ */
-        @media (prefers-color-scheme: dark) {
-            .body-bg { background-color: #1a1a1a !important; }
-            .content-bg { background-color: #262626 !important; border-color: #444444 !important; }
-            .text-main { color: #ffffff !important; }
-            .text-sub { color: #aaaaaa !important; }
-            .info-row { border-color: #444444 !important; }
-            .warning-box { background-color: #3d2b2b !important; border-color: #d0312d !important; color: #ffbaba !important; }
-            .footer-bg { background-color: #222222 !important; border-color: #333333 !important; }
+    <title>İstirahat Ödeneği İadesi Bilgilendirmesi</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            color: #333;
+            line-height: 1.6;
         }
-
-        /* Outlook için Dark Mode Fix (data-ogsc) */
-        [data-ogsc] .body-bg { background-color: #1a1a1a !important; }
-        [data-ogsc] .content-bg { background-color: #262626 !important; border-color: #444444 !important; }
-        [data-ogsc] .text-main { color: #ffffff !important; }
-        [data-ogsc] .text-sub { color: #aaaaaa !important; }
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            background-color: #ffffff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 1px solid #e0e0e0;
+        }
+        .header {
+            background-color: #ffffff;
+            padding: 25px;
+            border-bottom: 3px solid #d0312d;
+            text-align: center;
+        }
+        .company-name {
+            color: #d0312d;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: 2px;
+        }
+        .content {
+            padding: 35px;
+        }
+        .greeting {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .highlight-text {
+            background-color: #fff9f9;
+            border-left: 4px solid #d0312d;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 15px;
+        }
+        /* IBAN Kutusu */
+        .iban-card {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 25px 0;
+        }
+        .iban-title {
+            color: #d0312d;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        .iban-row {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .iban-label {
+            font-weight: bold;
+            width: 120px;
+            color: #555;
+        }
+        .iban-value {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+        }
+        /* Dikkate Almayın Notu */
+        .disclaimer {
+            font-size: 13px;
+            color: #777;
+            font-style: italic;
+            background-color: #fefefe;
+            padding: 10px;
+            border: 1px dashed #ccc;
+            margin-top: 20px;
+        }
+        .footer {
+            background-color: #fdfdfd;
+            padding: 25px;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer b {
+            color: #d0312d;
+        }
     </style>
 </head>
-<body class="body-bg" style="margin: 0; padding: 0; background-color: #f4f4f4;">
-    <center>
-        <table border="0" cellpadding="0" cellspacing="0" width="100%" class="content-bg" style="max-width: 650px; background-color: #ffffff; margin: 20px 0; border: 1px solid #dddddd; table-layout: fixed;">
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="company-name">TOSYALI HOLDİNG</h1>
+            <div style="font-size: 14px; color: #666; margin-top: 5px; font-weight: bold;">
+                İstirahat Ödeneği İadesi Hakkında Bilgilendirme
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="greeting">Sayın !ename!,</div>
             
-            <tr>
-                <td align="center" style="padding: 40px 20px; border-bottom: 3px solid #d0312d;">
-                    <h1 class="text-main" style="color: #d0312d; font-family: Arial, sans-serif; font-size: 26px; margin: 0; font-weight: 800; letter-spacing: 2px;">TOSYALI HOLDİNG</h1>
-                    <p class="text-sub" style="color: #666666; font-family: Arial, sans-serif; font-size: 13px; margin: 10px 0 0 0; font-weight: bold; text-transform: uppercase;">SGK RAPOR KAYDI BİLGİLENDİRMESİ VE BELGE TESLİMİ</p>
-                </td>
-            </tr>
-
-            <tr>
-                <td style="padding: 40px; font-family: Arial, sans-serif; font-size: 15px; line-height: 1.6;">
-                    <p class="text-main" style="font-size: 18px; font-weight: bold; color: #000000; margin-top: 0;">Sayın !ENAME!,</p>
-                    <p class="text-main" style="color: #333333;">Sosyal Güvenlik Kurumu (SGK) entegrasyonu üzerinden alınan güncel veriler doğrultusunda, adınıza düzenlenen istirahat raporuna ait bilgiler sistemlerimize yansıtılmıştır:</p>
-
-                    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="margin: 25px 0; border-top: 1px solid #eeeeee;">
-                        <tr class="info-row" style="border-bottom: 1px solid #eeeeee;">
-                            <td width="45%" style="padding: 12px 0; color: #d0312d; font-weight: bold;">Başlangıç Tarihi:</td>
-                            <td class="text-main" style="padding: 12px 0; color: #333333;">!BEGDA!</td>
-                        </tr>
-                        <tr class="info-row" style="border-bottom: 1px solid #eeeeee;">
-                            <td width="45%" style="padding: 12px 0; color: #d0312d; font-weight: bold;">Bitiş Tarihi:</td>
-                            <td class="text-main" style="padding: 12px 0; color: #333333;">!ENDDA!</td>
-                        </tr>
-                        <tr class="info-row" style="border-bottom: 1px solid #eeeeee;">
-                            <td width="45%" style="padding: 12px 0; color: #d0312d; font-weight: bold;">Toplam Gün Sayısı:</td>
-                            <td class="text-main" style="padding: 12px 0; color: #333333;">!ABRTG! Gün</td>
-                        </tr>
-                    </table>
-
-                    <table border="0" cellpadding="0" cellspacing="0" width="100%" class="warning-box" style="background-color: #fffafa; border-left: 5px solid #d0312d; margin: 25px 0;">
-                        <tr>
-                            <td style="padding: 20px; color: #721c24; font-size: 14px; border: 1px solid #f5c6cb; border-left: none;">
-                                İlgili raporun aslını veya e-rapor çıktısını henüz İnsan Kaynakları departmanına iletmediyseniz; özlük dosyanızın güncellenmesi adına, rapor bitiş tarihini takip eden en geç <b>2 iş günü</b> içerisinde belgenizi birimimize ulaştırmanızı rica ederiz.
-                            </td>
-                        </tr>
-                    </table>
-
-                    <p class="text-sub" style="font-size: 12px; color: #888888; margin-top: 20px;">Raporunuzu daha önce ilettiyseniz bu bilgilendirmeyi dikkate almayınız.</p>
-                </td>
-            </tr>
-
-            <tr>
-                <td align="center" class="footer-bg" style="padding: 30px; background-color: #f9f9f9; border-top: 1px solid #eeeeee; color: #999999; font-family: Arial, sans-serif; font-size: 12px;">
-                    <b style="color: #d0312d;">TOSYALI HOLDİNG</b><br/>
-                    İnsan Kaynakları Direktörlüğü
-                    <p style="margin-top: 10px; font-size: 11px;">Bu e-posta sistem tarafından otomatik olarak oluşturulmuştur.</p>
-                </td>
-            </tr>
-        </table>
-
-        </center>
+            <p>Raporlu olduğunuz dönem boyunca ücret ödemeniz şirketimiz tarafından eksiksiz olarak gerçekleştirilmiştir.</p>
+            
+            <div class="highlight-text">
+                Kurumsal politikamız gereği; Sosyal Güvenlik Kurumu (SGK) tarafından şahsi hesabınıza yatırılan <b>"Geçici İş Göremezlik Ödeneği"</b> tutarının, maaşınızın mükerrer ödenmemesi adına şirketimize iade edilmesi gerekmektedir.
+            </div>
+            
+            <p>SGK ödemesinin gerçekleşmesini takiben, ilgili tutarı aşağıda yer alan banka hesabına aktarmanızı rica ederiz:</p>
+            
+            <div class="iban-card">
+                <div class="iban-title">Banka Hesap Bilgileri</div>
+                <div class="iban-row">
+                    <span class="iban-label">Banka Adı:</span>
+                    <span>!banka!</span>
+                </div>
+                <div class="iban-row">
+                    <span class="iban-label">Hesap Sahibi:</span>
+                    <span>!sirket!</span>
+                </div>
+                <div class="iban-row">
+                    <span class="iban-label">IBAN:</span>
+                    <span class="iban-value">!iban!</span>
+                </div>
+                <div class="iban-row">
+                    <span class="iban-label">Açıklama:</span>
+                    <span>!ename! - Sağlık Ödemesi</span>
+                </div>
+            </div>
+            
+            <div class="disclaimer">
+                <b>Önemli Not:</b> Söz konusu iade ödemesini daha önce gerçekleştirdiyseniz veya raporunuz ücretsiz kapsamda ise bu bilgilendirmeyi dikkate almamanızı rica ederiz.
+            </div>
+            
+            <p style="margin-top: 25px;">Ödeme işlemini gerçekleştirdikten sonra dekontunuzu İnsan Kaynakları birimine ileterek süreci tamamlayabilirsiniz.</p>
+            
+            <p>Geçmiş olsun dileklerimizle, iyi çalışmalar dileriz.</p>
+        </div>
+        
+        <div class="footer">
+            <b>TOSYALI HOLDİNG</b><br>
+            İnsan Kaynakları Direktörlüğü
+            <p style="font-size: 11px; color: #999; margin-top: 15px;">
+                Bu e-posta sistem tarafından otomatik olarak oluşturulmuştur.
+            </p>
+        </div>
+    </div>
 </body>
 </html>

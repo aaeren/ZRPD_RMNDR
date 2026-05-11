@@ -23,25 +23,32 @@ CONSTANTS: gc_mem_receiver TYPE char30 VALUE 'ZRPD_RMNDR_RECEIVER',
 *----------------------------------------------------------------------*
 TYPES: ty_mails TYPE STANDARD TABLE OF ad_smtpadr WITH DEFAULT KEY,
        BEGIN OF ty_result,
-         pernr     TYPE persno,
-         ename     TYPE emnam,
-         bukrs     TYPE bukrs,
-         werks     TYPE persa,
-         btrtl     TYPE btrtl,
-         orgeh     TYPE orgeh,
-         awart     TYPE awart,
-         begda     TYPE begda,
-         endda     TYPE endda,
-         beguz     TYPE beguz,
-         enduz     TYPE enduz,
-         stdaz     TYPE stdaz,
-         abwtg     TYPE abwtg,
-         kaltg     TYPE kaltg,
-         abrst     TYPE abrst,
-         abrtg     TYPE abrtg,
-         difday    TYPE i,
-         to_mails  TYPE ty_mails,
-         cc_mails  TYPE ty_mails,
+         pernr    TYPE persno,
+         ename    TYPE emnam,
+         bukrs    TYPE bukrs,
+         butxt    TYPE butxt,
+         werks    TYPE persa,
+         werks_tx TYPE name1,
+         btrtl    TYPE btrtl,
+         btrtl_tx TYPE btext,
+         orgeh    TYPE orgeh,
+         orgeh_tx TYPE orgtx,
+         awart    TYPE awart,
+         begda    TYPE begda,
+         endda    TYPE endda,
+         beguz    TYPE beguz,
+         enduz    TYPE enduz,
+         stdaz    TYPE stdaz,
+         abwtg    TYPE abwtg,
+         kaltg    TYPE kaltg,
+         abrst    TYPE abrst,
+         abrtg    TYPE abrtg,
+         difday   TYPE i,
+         to_mails TYPE ty_mails,
+         cc_mails TYPE ty_mails,
+         iban     TYPE iban,
+         sirket   TYPE butxt,
+         banka    TYPE iban,
        END OF ty_result.
 
 *----------------------------------------------------------------------*
@@ -54,7 +61,10 @@ DATA: gt_config   TYPE TABLE OF zrpd_rmndr_t_lve,
       gt_receiver TYPE zrpd_tt_reciever,
       gt_variable TYPE zrpd_tt_mail_variables,
       gv_noalv    TYPE char1.
-
+DATA: gt_t001  TYPE HASHED TABLE OF t001  WITH UNIQUE KEY bukrs,
+      gt_t500p TYPE HASHED TABLE OF t500p WITH UNIQUE KEY persa,
+      gt_t001p TYPE SORTED TABLE OF t001p WITH UNIQUE KEY werks btrtl,
+      gt_t527x TYPE SORTED TABLE OF t527x WITH UNIQUE KEY sprsl orgeh endda.
 *----------------------------------------------------------------------*
 * START-OF-SELECTION
 *----------------------------------------------------------------------*
@@ -151,18 +161,26 @@ FORM process_pernr.
     lv_diff = ls_2001-endda - ls_2001-begda + 1.
     CHECK lv_diff >= gs_config-difday.
 
-    lv_endda_plus = ls_2001-endda + 15.
+    lv_endda_plus = ls_2001-endda + gs_config-surem.
     CHECK lv_endda_plus >= pn-begda AND lv_endda_plus <= pn-endda.
 
     " Tesis yoneticilerinin mailleri
     CLEAR lt_mgr_mails.
     IF gs_config-send_plant = abap_true.
       PERFORM get_plant_mgr_mails
-        USING ls_0001-werks gs_config-subty_mail
+        USING ls_0001-sbmod gs_config-subty_mail
         CHANGING lt_mgr_mails.
     ENDIF.
 
     READ TABLE p0002 INDEX 1 INTO DATA(ls_0002).
+    " Metinleri getir
+    PERFORM get_texts USING ls_0001-bukrs ls_0001-werks
+                            ls_0001-btrtl ls_0001-orgeh ls_2001-endda
+                      CHANGING gs_result-butxt
+                               gs_result-werks_tx
+                               gs_result-btrtl_tx
+                               gs_result-orgeh_tx.
+
     gs_result-pernr  = pernr-pernr.
     gs_result-ename  = |{ ls_0002-vorna } { ls_0002-nachn }|.
     gs_result-bukrs  = ls_0001-bukrs.
@@ -181,6 +199,11 @@ FORM process_pernr.
     gs_result-abrtg  = ls_2001-abrtg.
     gs_result-difday = lv_diff.
 
+    READ TABLE gt_config INTO gs_config WITH KEY bukrs = gs_result-bukrs.
+    gs_result-banka  = gs_config-banka.
+    gs_result-sirket = gs_config-sirket.
+    gs_result-iban   = gs_config-iban.
+
     APPEND lv_mail TO gs_result-to_mails.
     gs_result-cc_mails = lt_mgr_mails.
     IF gs_config-cc_mail IS NOT INITIAL.
@@ -196,7 +219,7 @@ ENDFORM.
 *& Form GET_PLANT_MGR_MAILS
 *&---------------------------------------------------------------------*
 FORM get_plant_mgr_mails
-  USING iv_werks      TYPE persa
+  USING iv_sbmod      TYPE SBMOD
         iv_subty_mail TYPE zrpd_rmndr_de_smail
   CHANGING ct_mails TYPE ty_mails.
 
@@ -208,7 +231,7 @@ FORM get_plant_mgr_mails
 
   SELECT usrid FROM t526
     INTO TABLE lt_usrid
-    WHERE werks = iv_werks
+    WHERE werks = iv_sbmod
       AND usrid <> ''.
   CHECK lt_usrid IS NOT INITIAL.
 
@@ -275,21 +298,11 @@ FORM build_mail_data.
     PERFORM format_date USING gs_result-endda CHANGING lv_endda.
 
     APPEND VALUE #( fieldname = '!PERNR!'  value = gs_result-pernr )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!ENAME!'  value = gs_result-ename )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!BUKRS!'  value = gs_result-bukrs )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!WERKS!'  value = gs_result-werks )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!ORGEH!'  value = gs_result-orgeh )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!AWART!'  value = gs_result-awart )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!BEGDA!'  value = lv_begda )         TO gt_variable.
-    APPEND VALUE #( fieldname = '!ENDDA!'  value = lv_endda )         TO gt_variable.
-    APPEND VALUE #( fieldname = '!BEGUZ!'  value = gs_result-beguz )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!ENDUZ!'  value = gs_result-enduz )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!STDAZ!'  value = gs_result-stdaz )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!ABWTG!'  value = gs_result-abwtg )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!KALTG!'  value = gs_result-kaltg )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!ABRST!'  value = gs_result-abrst )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!ABRTG!'  value = gs_result-abrtg )  TO gt_variable.
-    APPEND VALUE #( fieldname = '!DIFDAY!' value = gs_result-difday ) TO gt_variable.
+    APPEND VALUE #( fieldname = '!ename!'  value = gs_result-ename )  TO gt_variable.
+    APPEND VALUE #( fieldname = '!sirket!'  value = gs_result-sirket )  TO gt_variable.
+    APPEND VALUE #( fieldname = '!iban!'  value = gs_result-iban )  TO gt_variable.
+    APPEND VALUE #( fieldname = '!banka!'  value = gs_result-banka )  TO gt_variable.
+
   ENDLOOP.
 ENDFORM.
 
@@ -317,23 +330,30 @@ FORM display_alv.
     APPEND ls_fcat TO lt_fcat.
   END-OF-DEFINITION.
 
-  add_field 'PERNR'  'Personel No'    1.
-  add_field 'ENAME'  'Ad Soyad'       2.
-  add_field 'BUKRS'  'Sirket Kodu'    3.
-  add_field 'WERKS'  'Tesis'          4.
-  add_field 'BTRTL'  'Alt Birim'      5.
-  add_field 'ORGEH'  'Org. Birimi'    6.
-  add_field 'AWART'  'Izin Turu'      7.
-  add_field 'BEGDA'  'Baslangic'      8.
-  add_field 'ENDDA'  'Bitis'          9.
-  add_field 'BEGUZ'  'Baslama Saati'  10.
-  add_field 'ENDUZ'  'Bitis Saati'    11.
-  add_field 'STDAZ'  'Saat Sayisi'    12.
-  add_field 'ABWTG'  'Devamsizlik Gun' 13.
-  add_field 'KALTG'  'Takvim Gunu'   14.
-  add_field 'ABRST'  'Hesaplama Saat' 15.
-  add_field 'ABRTG'  'Hesaplama Gun'  16.
-  add_field 'DIFDAY' 'Izin Suresi'    17.
+  add_field 'PERNR'    'Personel No'      1.
+  add_field 'ENAME'    'Ad Soyad'         2.
+  add_field 'BUKRS'    'Sirket Kodu'      3.
+  add_field 'BUTXT'    'Sirket Adi'       4.
+  add_field 'WERKS'    'Tesis'            5.
+  add_field 'WERKS_TX' 'Tesis Adi'        6.
+  add_field 'BTRTL'    'Alt Birim'        7.
+  add_field 'BTRTL_TX' 'Alt Birim Adi'    8.
+  add_field 'ORGEH'    'Org. Birimi'      9.
+  add_field 'ORGEH_TX' 'Org. Birim Adi'  10.
+  add_field 'AWART'    'Izin Turu'       11.
+  add_field 'BEGDA'    'Baslangic'       12.
+  add_field 'ENDDA'    'Bitis'           13.
+  add_field 'BEGUZ'    'Baslama Saati'   14.
+  add_field 'ENDUZ'    'Bitis Saati'     15.
+  add_field 'STDAZ'    'Saat Sayisi'     16.
+  add_field 'ABWTG'    'Devamsizlik Gun' 17.
+  add_field 'KALTG'    'Takvim Gunu'     18.
+  add_field 'ABRST'    'Hesaplama Saat'  19.
+  add_field 'ABRTG'    'Hesaplama Gun'   20.
+  add_field 'DIFDAY'   'Izin Suresi'     21.
+  add_field 'BANKA'    'Banka Adı'       22.
+  add_field 'SIRKET'   'Hesap Sahibi'    23.
+  add_field 'IBAN'     'IBAN '           24.
 
   ls_layout-colwidth_optimize = abap_true.
   ls_layout-zebra             = abap_true.
@@ -347,4 +367,89 @@ FORM display_alv.
       t_outtab           = gt_result
     EXCEPTIONS
       OTHERS             = 1.
+ENDFORM.
+
+*&---------------------------------------------------------------------*
+*& Form GET_TEXTS
+*&---------------------------------------------------------------------*
+FORM get_texts
+  USING iv_bukrs TYPE bukrs
+        iv_werks TYPE persa
+        iv_btrtl TYPE btrtl
+        iv_orgeh TYPE orgeh
+        iv_date  TYPE sy-datum
+  CHANGING cv_butxt    TYPE butxt
+           cv_werks_tx TYPE name1
+           cv_btrtl_tx TYPE btext
+           cv_orgeh_tx TYPE orgtx.
+
+  CLEAR: cv_butxt, cv_werks_tx, cv_btrtl_tx, cv_orgeh_tx.
+
+  " BUKRS metni - T001
+  READ TABLE gt_t001 ASSIGNING FIELD-SYMBOL(<ls_t001>)
+    WITH TABLE KEY bukrs = iv_bukrs.
+  IF sy-subrc <> 0.
+    SELECT SINGLE * FROM t001
+      INTO @DATA(ls_t001_new)
+      WHERE bukrs = @iv_bukrs.
+    IF sy-subrc = 0.
+      INSERT ls_t001_new INTO TABLE gt_t001 ASSIGNING <ls_t001>.
+    ENDIF.
+  ENDIF.
+  IF <ls_t001> IS ASSIGNED.
+    cv_butxt = <ls_t001>-butxt.
+  ENDIF.
+
+  " WERKS metni - T500P
+  READ TABLE gt_t500p ASSIGNING FIELD-SYMBOL(<ls_t500p>)
+    WITH TABLE KEY persa = iv_werks.
+  IF sy-subrc <> 0.
+    SELECT SINGLE * FROM t500p
+      INTO @DATA(ls_t500p_new)
+      WHERE persa = @iv_werks.
+    IF sy-subrc = 0.
+      INSERT ls_t500p_new INTO TABLE gt_t500p ASSIGNING <ls_t500p>.
+    ENDIF.
+  ENDIF.
+  IF <ls_t500p> IS ASSIGNED.
+    cv_werks_tx = <ls_t500p>-name1.
+  ENDIF.
+
+  " BTRTL metni - T001P
+  READ TABLE gt_t001p ASSIGNING FIELD-SYMBOL(<ls_t001p>)
+    WITH TABLE KEY werks = iv_werks btrtl = iv_btrtl.
+  IF sy-subrc <> 0.
+    SELECT SINGLE * FROM t001p
+      INTO @DATA(ls_t001p_new)
+      WHERE werks = @iv_werks
+        AND btrtl = @iv_btrtl.
+    IF sy-subrc = 0.
+      INSERT ls_t001p_new INTO TABLE gt_t001p ASSIGNING <ls_t001p>.
+    ENDIF.
+  ENDIF.
+  IF <ls_t001p> IS ASSIGNED.
+    cv_btrtl_tx = <ls_t001p>-btext.
+  ENDIF.
+
+  " ORGEH metni - T527X (zaman bagimli)
+  READ TABLE gt_t527x ASSIGNING FIELD-SYMBOL(<ls_t527x>)
+    WITH KEY sprsl = sy-langu
+             orgeh = iv_orgeh
+             endda = iv_date
+             BINARY SEARCH.
+  IF sy-subrc <> 0.
+    SELECT SINGLE * FROM t527x
+      INTO @DATA(ls_t527x_new)
+      WHERE sprsl = @sy-langu
+        AND orgeh = @iv_orgeh
+        AND begda <= @iv_date
+        AND endda >= @iv_date.
+    IF sy-subrc = 0.
+      ls_t527x_new-endda = iv_date.   " key uyumu icin
+      INSERT ls_t527x_new INTO TABLE gt_t527x ASSIGNING <ls_t527x>.
+    ENDIF.
+  ENDIF.
+  IF <ls_t527x> IS ASSIGNED.
+    cv_orgeh_tx = <ls_t527x>-orgtx.
+  ENDIF.
 ENDFORM.
